@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハフマン符号とパリティ検品工場 〜可変長圧縮木＆2次元誤り訂正ラボ〜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="factory-body">
+    <header class="fac-header">
+        <div class="fac-brand">
+            <span class="fac-badge">高校情報I // 第3章 圧縮 × 第5章 誤り訂正</span>
+            <h1>🏭 ハフマン符号とパリティ検品工場</h1>
+        </div>
+        <div class="fac-actions">
+            <button type="button" class="btn-fac-tool pink" onclick="examModal.open()">📝 共通テスト演習(6問)</button>
+            <button type="button" class="btn-fac-tool gold" onclick="LegoCalc.toggle()">🧮 電卓</button>
+            <button type="button" class="btn-fac-tool" onclick="scratchpad.toggle()">✏️ メモ</button>
+            <button type="button" class="btn-fac-tool" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="btn-fac-tool" onclick="toggleAudio()">🔇 消音</button>
+        </div>
+    </header>
+
+    <main class="fac-main">
+        <!-- ==================== タイトル画面 ==================== -->
+        <section id="screen-title" class="screen active">
+            <div class="fac-card">
+                <div class="hazard-bar">QUALITY CONTROL TERMINAL // HUFFMAN TREE &amp; 2D PARITY LAB</div>
+
+                <div class="hero-media-wrap">
+                    <img src="./hero_huffman.jpg" alt="徹夜ハムスター検品長と虚無ちくわ仕分け係" class="hero-img">
+                    <div class="hero-ribbon">全4ステージ体験＋図表付き共通テスト実戦6問</div>
+                </div>
+
+                <div class="mutter-box">
+                    <span class="mutter-tag">🐹 徹夜ハムスター検品長＆ちくわ係のぼやき</span>
+                    <p>「頻出文字を短くして、宇宙線で壊れた1ビットを交点レーザーで直すだけの簡単なお仕事ハム…早く定時退勤したい…」</p>
+                </div>
+
+                <div class="mission-preview-grid">
+                    <div class="mp-item"><strong>Stage 1</strong><span>最小2ノード合体でハフマン木を組め！</span></div>
+                    <div class="mp-item"><strong>Stage 2</strong><span>圧縮率比較＆区切りなし可逆復号！</span></div>
+                    <div class="mp-item"><strong>Stage 3</strong><span>1次元パリティの限界＆2bitすり抜け！</span></div>
+                    <div class="mp-item"><strong>Stage 4</strong><span>2次元パリティ交点で1bit自動訂正！</span></div>
+                </div>
+
+                <button type="button" class="btn-start lego-pulse-guide" onclick="startLab()">🚀 検品ラインを起動するハム！</button>
+            </div>
+        </section>
+
+        <!-- ==================== 体験ラボ画面 ==================== -->
+        <section id="screen-play" class="screen">
+            <nav class="stage-stepper" id="stage-stepper">
+                <button type="button" class="step-pill active" data-st="1" onclick="goStage(1)">1. ハフマン木</button>
+                <button type="button" class="step-pill" data-st="2" onclick="goStage(2)">2. 圧縮率＆復号</button>
+                <button type="button" class="step-pill" data-st="3" onclick="goStage(3)">3. 1次元パリティ</button>
+                <button type="button" class="step-pill" data-st="4" onclick="goStage(4)">4. 2次元訂正</button>
+            </nav>
+
+            <!-- STAGE 1: ハフマン木ビルダー -->
+            <div id="stage-1" class="stage-panel active fac-card">
+                <div class="stage-head">
+                    <h2>🌳 Stage 1：ハフマン木ビルダー（最小2個を合体！）</h2>
+                    <span class="stage-status" id="st1-status">合体 0 / 3回</span>
+                </div>
+                <div class="mutter-box compact">
+                    <span class="mutter-tag">🐹 ハムスター検品長の指示</span>
+                    <p id="st1-msg">文字列 <strong class="mono">AABACABD</strong>（A:4回, B:2回, C:1回, D:1回）を圧縮するハム！一番小さい2ノードをタップして合体させて！</p>
+                </div>
+
+                <div class="huff-workspace">
+                    <div class="huff-left">
+                        <div class="sub-lbl">📦 未合体ノード（小さい2個をタップ！）</div>
+                        <div id="huff-node-pool" class="node-pool"></div>
+                        <div class="huff-btn-row">
+                            <button type="button" class="btn-action" id="btn-huff-merge" onclick="mergeSelectedNodes()" disabled>🔗 選んだ2個を合体！</button>
+                            <button type="button" class="btn-sub" onclick="resetStage1()">↺ やり直す</button>
+                        </div>
+                        <div id="huff-code-table" class="code-table-wrap"></div>
+                    </div>
+                    <div class="huff-right">
+                        <div class="sub-lbl">🌲 ハフマン木プレビュー（左枝＝0 ／ 右枝＝1）</div>
+                        <div id="huff-svg-wrap" class="svg-stage-box"></div>
+                    </div>
+                </div>
+
+                <div id="st1-clear-bar" class="stage-clear-bar" style="display:none;">
+                    <span>✅ ハフマン木完成！一番多い <strong>A(4回)</strong> が最短の <code>0</code>（1bit）になったぞ！</span>
+                    <button type="button" class="btn-next-stage lego-pulse-guide" onclick="goStage(2)">▶ Stage 2（圧縮率＆復号）へ</button>
+                </div>
+            </div>
+
+            <!-- STAGE 2: 圧縮率＆可逆復号ラボ -->
+            <div id="stage-2" class="stage-panel fac-card">
+                <div class="stage-head">
+                    <h2>📊 Stage 2：圧縮率バトル ＆ 区切りなし復号体験</h2>
+                    <span class="stage-status" id="st2-status">未完了</span>
+                </div>
+
+                <div class="mutter-box compact">
+                    <span class="mutter-tag">🍢 ちくわ仕分け係の気づき</span>
+                    <p>「出現回数に<strong>偏りがあるデータ</strong>と<strong>均等なデータ</strong>を切り替えて圧縮率の差を見てみて！下の復号テストも当ててね！」</p>
+                </div>
+
+                <div class="preset-row">
+                    <button type="button" class="preset-btn active" id="pre-skew1" onclick="selectCompressPreset('skew8')">① AABACABD (4:2:1:1)</button>
+                    <button type="button" class="preset-btn" id="pre-skew100" onclick="selectCompressPreset('skew100')">② 偏り大100文字 (66:20:12:2)</button>
+                    <button type="button" class="preset-btn" id="pre-even" onclick="selectCompressPreset('even100')">③ 均等100文字 (25:25:25:25)</button>
+                </div>
+
+                <div id="compress-compare-box" class="compress-box"></div>
+
+                <div class="decode-mission-box">
+                    <div class="sub-lbl">🔎 ミッション：接頭語条件（区切り不要）で一意に復号せよ！</div>
+                    <p style="margin:4px 0 8px; font-size:0.86rem;">
+                        符号表 <code class="mono">A=0 / B=10 / C=110 / D=111</code> を使って、区切りなしのビット列
+                        <strong class="mono highlight-bits">0101100111</strong> を左から復号すると元の5文字はどれ？
+                    </p>
+                    <div class="decode-opts" id="decode-opts">
+                        <button type="button" class="btn-choice" onclick="answerDecode('ABCAD', this)">1. ABCAD</button>
+                        <button type="button" class="btn-choice" onclick="answerDecode('ABACD', this)">2. ABACD</button>
+                        <button type="button" class="btn-choice" onclick="answerDecode('ACBAD', this)">3. ACBAD</button>
+                        <button type="button" class="btn-choice" onclick="answerDecode('ABDCA', this)">4. ABDCA</button>
+                    </div>
+                    <div id="decode-feedback" class="inline-fb"></div>
+                </div>
+
+                <div id="st2-clear-bar" class="stage-clear-bar" style="display:none;">
+                    <span>✅ 区切り文字なしで一意復号できた！圧縮率 ＝ 圧縮後 ÷ 圧縮前 × 100 もバッチリ！</span>
+                    <button type="button" class="btn-next-stage lego-pulse-guide" onclick="goStage(3)">▶ Stage 3（1次元パリティ）へ</button>
+                </div>
+            </div>
+
+            <!-- STAGE 3: 1次元偶数パリティ -->
+            <div id="stage-3" class="stage-panel fac-card">
+                <div class="stage-head">
+                    <h2>📡 Stage 3：1次元偶数パリティ（検出〇 ／ 訂正✕ ／ 2bitすり抜けの罠）</h2>
+                    <span class="stage-status" id="st3-status">実験 0 / 2</span>
+                </div>
+
+                <div class="mutter-box compact">
+                    <span class="mutter-tag">🐹 ハムスター検品長の警告</span>
+                    <p id="st3-msg">「まずデータ7ビットの『1の個数』が<strong>偶数</strong>になるように右端のパリティビット <code>P</code> をセットして、1bitノイズと2bitノイズを実験するハム！」</p>
+                </div>
+
+                <div class="parity1d-board">
+                    <div class="bit-row-label">送信ビット列（データ7bit ＋ 偶数パリティ P）</div>
+                    <div id="p1d-cells" class="p1d-cells"></div>
+                    <div id="p1d-summary" class="p1d-summary"></div>
+                </div>
+
+                <div class="p1d-controls">
+                    <button type="button" class="btn-action" id="btn-p1d-1err" onclick="trigger1dNoise(1)">⚡ 実験①：1ビットノイズを発生（検出できるが位置不明！）</button>
+                    <button type="button" class="btn-danger" id="btn-p1d-2err" onclick="trigger1dNoise(2)">💥 実験②：2ビット同時ノイズ（すり抜けの恐怖！）</button>
+                    <button type="button" class="btn-sub" onclick="resetStage3()">↺ 正常データへ戻す</button>
+                </div>
+
+                <div id="p1d-log" class="inline-fb"></div>
+
+                <div id="st3-clear-bar" class="stage-clear-bar" style="display:none;">
+                    <span>✅ 1次元パリティの限界（1bit訂正不可・2bit検出不可）を体感完了！次は2次元で突破しよう！</span>
+                    <button type="button" class="btn-next-stage lego-pulse-guide" onclick="goStage(4)">▶ Stage 4（2次元パリティ訂正）へ</button>
+                </div>
+            </div>
+
+            <!-- STAGE 4: 2次元水平垂直パリティ訂正 -->
+            <div id="stage-4" class="stage-panel fac-card">
+                <div class="stage-head">
+                    <h2>🎯 Stage 4：2次元（水平垂直）パリティ検品（交点レーザーで1bit訂正！）</h2>
+                    <span class="stage-status" id="st4-status">修復 0 / 3問</span>
+                </div>
+
+                <div class="mutter-box compact">
+                    <span class="mutter-tag">🍢 ちくわ係の緊急アラート</span>
+                    <p id="st4-msg">「宇宙線ノイズで1ビット壊れた！<strong>赤く光るエラー行とエラー列の交点セル</strong>をタップして 0⇄1 反転修復するハム！」</p>
+                </div>
+
+                <div class="p2d-layout">
+                    <div id="p2d-grid-wrap" class="p2d-grid-wrap"></div>
+                    <div class="p2d-info-box">
+                        <div class="sub-lbl">📐 検品ステータス＆オーバーヘッド</div>
+                        <div id="p2d-stats" class="p2d-stats"></div>
+                        <div class="p2d-legend">
+                            <span>🟩 正常（1の個数が偶数）</span>
+                            <span>🟥 異常（1の個数が奇数）</span>
+                            <span>🟨 水平・垂直パリティ列/行</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="p2d-feedback" class="inline-fb"></div>
+
+                <div id="st4-clear-bar" class="stage-clear-bar" style="display:none;">
+                    <span>🏆 2次元水平垂直パリティの交点訂正を3連続クリア！検品工場コンプリート！</span>
+                    <button type="button" class="btn-next-stage lego-pulse-guide" onclick="showClearScreen()">👑 クリア認定＆合言葉へ！</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== クリア画面 ==================== -->
+        <section id="screen-clear" class="screen">
+            <div class="fac-card clear-card">
+                <div class="hazard-bar">MISSION COMPLETE // 0 BIT ERROR ACHIEVED</div>
+
+                <div class="hero-media-wrap">
+                    <img src="./clear_huffman.jpg" alt="検品工場コンプリート（でも虚無顔）" class="hero-img">
+                </div>
+
+                <div class="mutter-box">
+                    <span class="mutter-tag">👑 徹夜ハムスター＆ちくわ係の帰宅宣言</span>
+                    <p>「ハフマン木も2次元パリティ訂正も0エラーで完璧ハム…表彰状よりひまわりの種と布団に直行するハム…」</p>
+                </div>
+
+                <div class="clear-btn-row">
+                    <button type="button" class="btn-fac-tool pink" onclick="examModal.open()">📝 共通テスト実戦演習(6問)に挑戦</button>
+                    <button type="button" class="btn-fac-tool gold" onclick="openCramPoster()">📱 9:16 スマホ直前カンペPNG</button>
+                    <button type="button" class="btn-fac-tool" onclick="restartAll()">🔁 最初から遊ぶ</button>
+                </div>
+
+                <div id="passcode-slot"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-calc.js"></script>
+</body>
+</html>
