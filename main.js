@@ -596,7 +596,7 @@ function openCramPoster() {
 const EXAM_QUESTIONS = [
     {
         title: '問1：ハフマン木から符号を読み取りビット削減量を計算（2026進研6月型）',
-        text: `4種類の文字（A:4回, I:2回, G:1回, S:1回、計8文字）から作成した下の<strong>ハフマン木</strong>（左枝＝<code>0</code>、右枝＝<code>1</code>）を読み取り、固定長（1文字2bit＝計16bit）と比べた<strong>ビット削減量</strong>を求めよ。
+        text: `4種類の文字（A:4回, I:2回, G:1回, S:1回、計8文字）から作成した下の<strong>ハフマン木</strong>（左枝＝<code>0</code>、右枝＝<code>1</code>）を読み取り、固定長（1文字2bit＝計16bit）と比べた<strong>ビット削減量</strong>を求めよ。<div class="mock-vis-wrap"><div class="mock-vis-cap">📊 図1：ハフマン木（左=0 / 右=1）</div><div class="mock-vis-svg-box">
                <svg viewBox="0 0 300 132" style="width:100%; max-width:320px; display:block; margin:8px auto; background:#080C15; border:1px solid #334155; border-radius:8px;">
                  <line x1="120" y1="22" x2="66" y2="54" stroke="#22D3EE" stroke-width="2"/>
                  <line x1="120" y1="22" x2="174" y2="54" stroke="#F43F5E" stroke-width="2"/>
@@ -617,14 +617,14 @@ const EXAM_QUESTIONS = [
                  <circle cx="216" cy="88" r="13" fill="#2D2048" stroke="#FACC15" stroke-width="1.8"/><text x="216" y="92" text-anchor="middle" fill="#FFF" font-size="10">2</text>
                  <circle cx="184" cy="116" r="13" fill="#1E3A5F" stroke="#22D3EE" stroke-width="1.8"/><text x="184" y="120" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="bold">G:1</text>
                  <circle cx="248" cy="116" r="13" fill="#1E3A5F" stroke="#22D3EE" stroke-width="1.8"/><text x="248" y="120" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="bold">S:1</text>
-               </svg>`,
+               </svg></div></div>`,
         opts: ['2ビット削減（計14ビット）', '4ビット削減（計12ビット）', '6ビット削減（計10ビット）', '0ビット（変わらない）'],
         ans: 0,
         exp: '木をたどると A=0(1bit), I=10(2bit), G=110(3bit), S=111(3bit)。総データ量 ＝ 4×1 + 2×2 + 1×3 + 1×3 ＝ 14bit。固定長16bit − 14bit ＝ 2ビット削減！'
     },
     {
         title: '問2：出現回数グラフから圧縮率を読み取る（2025第2回共テ型）',
-        text: `下図は100個の画像データ（値0〜3）の出現回数グラフと割り当て符号である。固定長（2bit×100＝200bit）に対する<strong>圧縮率（圧縮後 ÷ 圧縮前 × 100）</strong>は？
+        text: `下図は100個の画像データ（値0〜3）の出現回数グラフと割り当て符号である。固定長（2bit×100＝200bit）に対する<strong>圧縮率（圧縮後 ÷ 圧縮前 × 100）</strong>は？<div class="mock-vis-wrap"><div class="mock-vis-cap">📊 図2：出現回数グラフと割り当て符号</div><div class="mock-vis-svg-box">
                <svg viewBox="0 0 320 120" style="width:100%; max-width:340px; display:block; margin:8px auto; background:#080C15; border:1px solid #334155; border-radius:8px;">
                  <line x1="36" y1="96" x2="302" y2="96" stroke="#475569"/>
                  <!-- 値0:66回 -->
@@ -643,7 +643,7 @@ const EXAM_QUESTIONS = [
                  <rect x="250" y="92" width="44" height="4" fill="#F43F5E" rx="2"/>
                  <text x="272" y="87" text-anchor="middle" fill="#FDE047" font-size="10" font-weight="bold">2回</text>
                  <text x="272" y="110" text-anchor="middle" fill="#E2E8F0" font-size="9.5">値3 (111)</text>
-               </svg>`,
+               </svg></div></div>`,
         opts: ['74%', '26%', '148%', '50%'],
         ans: 0,
         exp: 'グラフより 66×1 + 20×2 + 12×3 + 2×3 ＝ 66+40+36+6 ＝ 148bit。圧縮率 ＝ 148 ÷ 200 × 100 ＝ 74%！26%は削減率の罠！'
@@ -691,6 +691,7 @@ const EXAM_QUESTIONS = [
     },
     {
         title: '問5：2次元（水平垂直）パリティ表から壊れた1ビットを特定',
+        conceptCard: {"img": "./card_huffman_parity.jpg", "title": "📍 1コマ図解：2次元パリティは縦横エラーの交点をピン刺し！", "caption": "行エラーと列エラーが交わる1マスだけが反転ビット！自動訂正できるよ！"},
         text: `下表はデータ3×3ビットに<strong>偶数パリティ</strong>（行P・列P）を付与して受信した結果である。表の各行・各列の「1の個数」を数え、1ビットだけ誤りが発生しているセルを特定せよ。
                <table style="width:248px; margin:8px auto; border-collapse:collapse; text-align:center; font-family:monospace; font-size:0.88rem;">
                  <tr style="background:#1E293B; color:#FACC15;"><th style="border:1px solid #475569; padding:4px;"></th><th style="border:1px solid #475569;">列1</th><th style="border:1px solid #475569;">列2</th><th style="border:1px solid #475569;">列3</th><th style="border:1px solid #475569;">行P</th></tr>
@@ -705,7 +706,7 @@ const EXAM_QUESTIONS = [
     },
     {
         title: '問6：2次元パリティ構造図からオーバーヘッドを計算（2025進研9月型）',
-        text: `下図の7×7データブロック＋水平・垂直パリティ（隅なし）において、オーバーヘッドを「<code>パリティビット数 ÷ 総ビット数</code>」と定義するとき、およその値は？（小数第3位四捨五入）
+        text: `下図の7×7データブロック＋水平・垂直パリティ（隅なし）において、オーバーヘッドを「<code>パリティビット数 ÷ 総ビット数</code>」と定義するとき、およその値は？（小数第3位四捨五入）<div class="mock-vis-wrap"><div class="mock-vis-cap">📊 図6：7×7データ＋水平垂直パリティ構造</div><div class="mock-vis-svg-box">
                <svg viewBox="0 0 280 124" style="width:100%; max-width:290px; display:block; margin:8px auto; background:#080C15; border:1px solid #334155; border-radius:8px;">
                  <rect x="44" y="14" width="140" height="78" fill="rgba(34,211,238,0.22)" stroke="#22D3EE" stroke-width="2" rx="4"/>
                  <text x="114" y="48" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">データ本体</text>
@@ -717,7 +718,7 @@ const EXAM_QUESTIONS = [
                  <text x="114" y="111" text-anchor="middle" fill="#FDE047" font-size="10" font-weight="bold">列P ＝ 7 bit</text>
                  <rect x="190" y="96" width="46" height="22" fill="#0F172A" stroke="#475569" stroke-dasharray="3 2" rx="4"/>
                  <text x="213" y="110" text-anchor="middle" fill="#64748B" font-size="9">隅なし</text>
-               </svg>`,
+               </svg></div></div>`,
         opts: ['0.22（約22%）', '0.29（約29%）', '0.14（約14%）', '0.78（約78%）'],
         ans: 0,
         exp: '図よりパリティ合計＝7+7＝14bit、総ビット数＝49+14＝63bit。よって 14 ÷ 63 ＝ 0.2222… ≒ 0.22！分母をデータ本体49にして 14÷49=0.29 にする罠に注意！'
